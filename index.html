@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code Stats</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: #1a1a1a;
+            --accent: #00ff88;
+            --accent-dim: #00cc6a;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border: #333333;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent) 0%, #00ccff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .last-updated {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        /* Section */
+        section {
+            margin-bottom: 60px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Projects Table */
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .projects-table th,
+        .projects-table td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .projects-table th {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .projects-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .projects-table tr:hover td {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .project-name {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Language Chart */
+        .lang-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .lang-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lang-name {
+            width: 120px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .lang-bar-container {
+            flex: 1;
+            height: 24px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .lang-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .lang-value {
+            width: 100px;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Colors for languages */
+        .lang-typescript { background: linear-gradient(90deg, #3178c6, #235a97); }
+        .lang-json { background: linear-gradient(90deg, #f5a623, #d4920f); }
+        .lang-markdown { background: linear-gradient(90deg, #083fa1, #052d75); }
+        .lang-python { background: linear-gradient(90deg, #3572A5, #2b5b84); }
+        .lang-yaml { background: linear-gradient(90deg, #cb171e, #a11217); }
+        .lang-html { background: linear-gradient(90deg, #e34c26, #c43c1a); }
+        .lang-javascript { background: linear-gradient(90deg, #f7df1e, #d4c019); }
+        .lang-other { background: linear-gradient(90deg, #666, #444); }
+
+        /* Recent Commits */
+        .commits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .commit-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .commit-hash {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            background: var(--bg-secondary);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .commit-info {
+            flex: 1;
+        }
+
+        .commit-msg {
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .commit-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .stat-value { font-size: 2rem; }
+            .projects-table { font-size: 0.9rem; }
+            .projects-table th,
+            .projects-table td { padding: 12px; }
+            .lang-name { width: 80px; }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Claude Code Stats</h1>
+            <p class="subtitle">AI Native Development Analytics</p>
+            <p class="last-updated" id="lastUpdated">Loading...</p>
+        </header>
+
+        <!-- Summary Stats -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalProjects">-</div>
+                <div class="stat-label">Projects</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalCommits">-</div>
+                <div class="stat-label">Commits</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalCode">-</div>
+                <div class="stat-label">Lines of Code</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalFiles">-</div>
+                <div class="stat-label">Files</div>
+            </div>
+        </div>
+
+        <!-- Projects -->
+        <section>
+            <h2>Projects</h2>
+            <table class="projects-table">
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Commits</th>
+                        <th>Files</th>
+                        <th>Code</th>
+                        <th>Language</th>
+                    </tr>
+                </thead>
+                <tbody id="projectsBody">
+                    <tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">Loading...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Language Distribution -->
+        <section>
+            <h2>Language Distribution</h2>
+            <div class="lang-chart" id="langChart">
+                <div style="color: var(--text-secondary);">Loading...</div>
+            </div>
+        </section>
+
+        <!-- Recent Commits -->
+        <section>
+            <h2>Recent Commits</h2>
+            <div class="commits-list" id="commitsList">
+                <div style="color: var(--text-secondary);">Loading...</div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>Generated by <a href="https://claude.ai/claude-code" target="_blank">Claude Code</a></p>
+    </footer>
+
+    <script>
+        async function loadStats() {
+            try {
+                const response = await fetch('stats.json');
+                const data = await response.json();
+                renderStats(data);
+            } catch (e) {
+                console.error('Failed to load stats:', e);
+                document.getElementById('lastUpdated').textContent = 'Failed to load data';
+            }
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        function renderStats(data) {
+            // Last updated
+            document.getElementById('lastUpdated').textContent = `Last updated: ${data.generated}`;
+
+            // Summary
+            document.getElementById('totalProjects').textContent = data.summary.projects;
+            document.getElementById('totalCommits').textContent = data.summary.commits;
+            document.getElementById('totalCode').textContent = formatNumber(data.summary.code);
+            document.getElementById('totalFiles').textContent = data.summary.files;
+
+            // Projects table
+            const projectsBody = document.getElementById('projectsBody');
+            projectsBody.innerHTML = data.projects.map(p => `
+                <tr>
+                    <td class="project-name">${p.name}</td>
+                    <td class="mono">${p.commits}</td>
+                    <td class="mono">${p.files}</td>
+                    <td class="mono">${formatNumber(p.code)}</td>
+                    <td>${p.language}</td>
+                </tr>
+            `).join('');
+
+            // Language chart
+            const maxCode = Math.max(...data.languages.map(l => l.code));
+            const langChart = document.getElementById('langChart');
+            langChart.innerHTML = data.languages.map(l => {
+                const pct = (l.code / maxCode * 100).toFixed(0);
+                const langClass = 'lang-' + l.name.toLowerCase().replace(/[^a-z]/g, '');
+                return `
+                    <div class="lang-bar">
+                        <div class="lang-name">${l.name}</div>
+                        <div class="lang-bar-container">
+                            <div class="lang-bar-fill ${langClass}" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="lang-value">${formatNumber(l.code)} (${l.percent}%)</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Recent commits
+            const commitsList = document.getElementById('commitsList');
+            commitsList.innerHTML = data.recentCommits.map(c => `
+                <div class="commit-item">
+                    <span class="commit-hash">${c.hash}</span>
+                    <div class="commit-info">
+                        <div class="commit-msg">${c.message}</div>
+                        <div class="commit-meta">${c.project} · ${c.date}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+{
+  "generated": "2026-03-15 11:41",
+  "summary": {
+    "projects": 7,
+    "commits": 53,
+    "code": 901034,
+    "files": 6893
+  },
+  "projects": [
+    {
+      "name": "minecraft",
+      "commits": 3,
+      "files": 6704,
+      "code": 852720,
+      "language": "JSON"
+    },
+    {
+      "name": "trading-journal-mvp",
+      "commits": 4,
+      "files": 96,
+      "code": 32593,
+      "language": "TypeScript"
+    },
+    {
+      "name": "trading-tools-research",
+      "commits": 4,
+      "files": 38,
+      "code": 4318,
+      "language": "JSON"
+    },
+    {
+      "name": "slides",
+      "commits": 7,
+      "files": 9,
+      "code": 4211,
+      "language": "HTML"
+    },
+    {
+      "name": "RD",
+      "commits": 4,
+      "files": 30,
+      "code": 3530,
+      "language": "YAML"
+    },
+    {
+      "name": "trade-monitor-android",
+      "commits": 29,
+      "files": 7,
+      "code": 3182,
+      "language": "Python"
+    },
+    {
+      "name": "chanchan",
+      "commits": 2,
+      "files": 9,
+      "code": 480,
+      "language": "Python"
+    }
+  ],
+  "languages": [
+    {
+      "name": "JSON",
+      "code": 808995,
+      "percent": 89.8
+    },
+    {
+      "name": "JavaScript",
+      "code": 49201,
+      "percent": 5.5
+    },
+    {
+      "name": "TypeScript",
+      "code": 22387,
+      "percent": 2.5
+    },
+    {
+      "name": "Markdown",
+      "code": 9742,
+      "percent": 1.1
+    },
+    {
+      "name": "HTML",
+      "code": 3682,
+      "percent": 0.4
+    },
+    {
+      "name": "Python",
+      "code": 3406,
+      "percent": 0.4
+    },
+    {
+      "name": "YAML",
+      "code": 2790,
+      "percent": 0.3
+    },
+    {
+      "name": "SQL",
+      "code": 225,
+      "percent": 0.0
+    }
+  ],
+  "recentCommits": [
+    {
+      "hash": "ea5bf5c",
+      "date": "2026-03-13",
+      "message": "OCR 频率限制 + Bark 减少 + 命令兼容",
+      "project": "trade-monitor-android"
+    },
+    {
+      "hash": "8a53c00",
+      "date": "2026-03-12",
+      "message": "Hash 检测优化 + 异步发图修复 + ctl.py 自动同步",
+      "project": "trade-monitor-android"
+    },
+    {
+      "hash": "41c8384",
+      "date": "2026-03-12",
+      "message": "CLAUDE.md 添加 GitHub 仓库地址",
+      "project": "trade-monitor-android"
+    },
+    {
+      "hash": "f7a4676",
+      "date": "2026-03-12",
+      "message": "像素检测优化 + OCR 调用减少",
+      "project": "trade-monitor-android"
+    },
+    {
+      "hash": "fb567c9",
+      "date": "2026-03-07",
+      "message": "心跳重试、Bark 双设备、简化占比显示",
+      "project": "trade-monitor-android"
+    },
+    {
+      "hash": "60f7b3b",
+      "date": "2026-03-07",
+      "message": "fix: 简化 CI 测试命令",
+      "project": "RD"
+    },
+    {
+      "hash": "1adf838",
+      "date": "2026-03-07",
+      "message": "fix: 修复 CI 参数传递问题",
+      "project": "RD"
+    },
+    {
+      "hash": "6e32748",
+      "date": "2026-03-07",
+      "message": "feat: 添加 AI 协作开发评估指标体系",
+      "project": "RD"
+    },
+    {
+      "hash": "7bb26d4",
+      "date": "2026-03-05",
+      "message": "fix: scroll story full-page snap + IntersectionObserver reveals",
+      "project": "slides"
+    },
+    {
+      "hash": "f09bf7b",
+      "date": "2026-03-05",
+      "message": "fix: default to slide mode, fix scroll story viewport scaling",
+      "project": "slides"
+    }
+  ]
+}
